@@ -27,16 +27,26 @@ jobs:
         run: |
           mkdir -p backup_main
           cp -rf android/app/src/main/* backup_main/ 2>/dev/null || true
-          rm -rf android node_modules package.json package-lock.json capacitor.config.json
+          rm -rf android node_modules package.json package-lock.json capacitor.config.json capacitor.config.ts
           mkdir -p www
           if [ ! -f www/index.html ]; then
-            find . -maxdepth 3 -name "index.html" -exec cp {} www/index.html \;
-            find . -maxdepth 3 -name "app.js" -exec cp {} www/app.js \;
-            find . -maxdepth 3 -name "manifest.json" -exec cp {} www/manifest.json \;
+            ARCHIVO_HTML=$(find . -maxdepth 3 -name "index.html" ! -path "./www/*" | head -n 1)
+            if [ -n "$ARCHIVO_HTML" ]; then
+              cp "$ARCHIVO_HTML" www/index.html
+            else
+              echo "<!DOCTYPE html><html><body><h1>Drive Video Studio AI</h1></body></html>" > www/index.html
+            fi
           fi
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "com.drivevideo.studioai",
+            "appName": "Drive Video Studio AI",
+            "webDir": "www",
+            "bundledWebRuntime": false
+          }
+          EOF
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/filesystem@6 @capacitor/share@6
-          npx cap init "Drive Video Studio AI" "com.drivevideo.studioai" --web-dir www
           npx cap add android
           cp -rf backup_main/* android/app/src/main/ 2>/dev/null || true
           npx cap sync android
