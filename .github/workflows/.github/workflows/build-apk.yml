@@ -23,18 +23,24 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Instalar dependencias y sincronizar Capacitor
+      - name: Reconstruir proyecto Android y sincronizar
         run: |
+          mkdir -p backup_android
+          cp -r android/app/src/main/* backup_android/ || true
+          rm -rf android
           npm install
+          npm install @capacitor/android
+          npx cap add android
+          cp -rf backup_android/* android/app/src/main/ || true
           npx cap sync android
 
-      - name: Dar permisos a Gradle y compilar APK Debug
+      - name: Compilar APK Debug
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Subir APK compilado como Artefacto
+      - name: Subir APK compilado
         uses: actions/upload-artifact@v4
         with:
           name: DriveVideoStudioAI-Android-APK
