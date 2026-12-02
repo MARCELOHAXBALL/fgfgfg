@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Drive Video Studio AI</string>
+    <string name="title_activity_main">Drive Video Studio AI</string>
+    <string name="package_name">com.drivevideo.studioai</string>
+    <string name="custom_url_scheme">com.drivevideo.studioai</string>
+</resources>
